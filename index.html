@@ -3,137 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>🎮 Game Bot</title>
+    <title>💰 Кликер</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
-        <!-- Главное меню -->
-        <div id="menu" class="screen active">
-            <div class="header">
-                <div class="logo">🎮</div>
-                <h1>Game Bot</h1>
-                <p class="subtitle">Выбери игру!</p>
-            </div>
-            <div class="games-grid">
-                <button class="game-card" onclick="startGame('guess')">
-                    <span class="game-icon">🎯</span>
-                    <span class="game-title">Угадай число</span>
-                    <span class="game-desc">1-100, 7 попыток</span>
-                </button>
-                <button class="game-card" onclick="startGame('rps')">
-                    <span class="game-icon">✂️</span>
-                    <span class="game-title">К-Н-Б</span>
-                    <span class="game-desc">Камень-ножницы-бумага</span>
-                </button>
-                <button class="game-card" onclick="startGame('ttt')">
-                    <span class="game-icon">❌</span>
-                    <span class="game-title">Крестики</span>
-                    <span class="game-desc">Против бота</span>
-                </button>
-                <button class="game-card" onclick="startGame('memory')">
-                    <span class="game-icon">🃏</span>
-                    <span class="game-title">Мемори</span>
-                    <span class="game-desc">Найди пары</span>
-                </button>
-                <button class="game-card" onclick="startGame('bulls')">
-                    <span class="game-icon">🐂</span>
-                    <span class="game-title">Быки и коровы</span>
-                    <span class="game-desc">Угадай 4 цифры</span>
-                </button>
-            </div>
+        <!-- Счётчик -->
+        <div class="score-display">
+            <div class="coin-icon">💰</div>
+            <div class="score-number" id="score">0</div>
+            <div class="score-label">монет</div>
+            <div class="per-second" id="per-second">0/сек</div>
         </div>
 
-        <!-- Угадай число -->
-        <div id="guess" class="screen">
-            <button class="back-btn" onclick="goToMenu()">← Меню</button>
-            <div class="game-header">
-                <h2>🎯 Угадай число</h2>
-            </div>
-            <div class="game-content">
-                <p id="guess-hint">Я загадал число от 1 до 100</p>
-                <div class="input-group">
-                    <input type="number" id="guess-input" min="1" max="100" placeholder="Твое число...">
-                    <button onclick="makeGuess()">✓</button>
-                </div>
-                <div class="attempts" id="guess-attempts">Попыток осталось: 7</div>
-                <div class="result" id="guess-result"></div>
-            </div>
+        <!-- Кнопка клика -->
+        <div class="click-area">
+            <button class="click-btn" id="click-btn" onclick="doClick()">
+                <span class="btn-text">КЛИК!</span>
+                <span class="btn-value">+<span id="click-value">1</span></span>
+            </button>
         </div>
 
-        <!-- Камень-ножницы-бумага -->
-        <div id="rps" class="screen">
-            <button class="back-btn" onclick="goToMenu()">← Меню</button>
-            <div class="game-header">
-                <h2>✂️ Камень-ножницы-бумага</h2>
-            </div>
-            <div class="game-content">
-                <div class="rps-display">
-                    <div class="player-choice">
-                        <span class="choice-label">Ты</span>
-                        <span id="player-choice" class="choice-icon">❓</span>
-                    </div>
-                    <div class="vs">VS</div>
-                    <div class="bot-choice">
-                        <span class="choice-label">Бот</span>
-                        <span id="bot-choice" class="choice-icon">❓</span>
-                    </div>
-                </div>
-                <div class="rps-buttons">
-                    <button class="rps-btn" onclick="playRPS('камень')">🪨</button>
-                    <button class="rps-btn" onclick="playRPS('ножницы')">✂️</button>
-                    <button class="rps-btn" onclick="playRPS('бумага')">📄</button>
-                </div>
-                <div class="result" id="rps-result"></div>
-            </div>
+        <!-- Вкладки -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('shop')">🛒 Магазин</button>
+            <button class="tab-btn" onclick="switchTab('stats')">📊 Статистика</button>
         </div>
 
-        <!-- Крестики-нолики -->
-        <div id="ttt" class="screen">
-            <button class="back-btn" onclick="goToMenu()">← Меню</button>
-            <div class="game-header">
-                <h2>❌ Крестики-нолики</h2>
-            </div>
-            <div class="game-content">
-                <div class="ttt-board" id="ttt-board"></div>
-                <div class="result" id="ttt-result"></div>
-                <button class="restart-btn" onclick="initTTT()">🔄 Новая игра</button>
-            </div>
+        <!-- Магазин -->
+        <div class="tab-content active" id="shop-tab">
+            <div class="upgrades-list" id="upgrades-list"></div>
         </div>
 
-        <!-- Мемори -->
-        <div id="memory" class="screen">
-            <button class="back-btn" onclick="goToMenu()">← Меню</button>
-            <div class="game-header">
-                <h2>🃏 Мемори</h2>
-            </div>
-            <div class="game-content">
-                <div class="memory-stats">
-                    <span>Ходов: <b id="memory-moves">0</b></span>
-                    <span>Пар: <b id="memory-pairs">0</b>/6</span>
-                </div>
-                <div class="memory-board" id="memory-board"></div>
-                <div class="result" id="memory-result"></div>
-                <button class="restart-btn" onclick="initMemory()">🔄 Новая игра</button>
-            </div>
-        </div>
-
-        <!-- Быки и коровы -->
-        <div id="bulls" class="screen">
-            <button class="back-btn" onclick="goToMenu()">← Меню</button>
-            <div class="game-header">
-                <h2>🐂 Быки и коровы</h2>
-            </div>
-            <div class="game-content">
-                <p id="bulls-hint">Загадай 4 разные цифры</p>
-                <div class="input-group">
-                    <input type="text" id="bulls-input" maxlength="4" placeholder="4 цифры...">
-                    <button onclick="makeBullsGuess()">✓</button>
-                </div>
-                <div class="guesses-list" id="bulls-guesses"></div>
-                <div class="result" id="bulls-result"></div>
-            </div>
+        <!-- Статистика -->
+        <div class="tab-content" id="stats-tab">
+            <div class="stats-grid" id="stats-grid"></div>
         </div>
     </div>
 
