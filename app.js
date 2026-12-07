@@ -1,11 +1,14 @@
 const tg = window.Telegram.WebApp;
 tg.expand();
-tg.ready();
+tg.setHeaderColor('secondary_bg_color');
 
 // --- Navigation ---
 function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
+    const screen = document.getElementById(id);
+    screen.classList.add('active');
+    screen.style.animation = 'none';
+    setTimeout(() => screen.style.animation = '', 10);
 }
 
 function goToMenu() {
@@ -13,6 +16,7 @@ function goToMenu() {
 }
 
 function startGame(game) {
+    tg.HapticFeedback.impactOccurred('light');
     showScreen(game);
     if (game === 'ttt') initTTT();
     if (game === 'memory') initMemory();
@@ -32,6 +36,7 @@ function initGuess() {
     document.getElementById('guess-result').className = 'result';
     updateGuessAttempts();
     document.getElementById('guess-input').value = '';
+    document.getElementById('guess-input').disabled = false;
 }
 
 function updateGuessAttempts() {
@@ -46,6 +51,7 @@ function makeGuess() {
     if (isNaN(guess) || guess < 1 || guess > 100) {
         result.textContent = 'Введи число от 1 до 100!';
         result.className = 'result error';
+        tg.HapticFeedback.notificationOccurred('error');
         return;
     }
 
@@ -53,7 +59,7 @@ function makeGuess() {
     updateGuessAttempts();
 
     if (guess === guessSecret) {
-        result.textContent = `🎉 Угадал! Число: ${guessSecret}`;
+        result.textContent = `🎉 Угадал за ${7 - guessAttempts} попыток!`;
         result.className = 'result success';
         tg.HapticFeedback.notificationOccurred('success');
         input.disabled = true;
@@ -82,14 +88,27 @@ const rpsEmoji = { камень: '🪨', ножницы: '✂️', бумага:
 function initRPS() {
     document.getElementById('player-choice').textContent = '❓';
     document.getElementById('bot-choice').textContent = '❓';
+    document.getElementById('player-choice').style.transform = 'scale(1)';
+    document.getElementById('bot-choice').style.transform = 'scale(1)';
     document.getElementById('rps-result').textContent = '';
     document.getElementById('rps-result').className = 'result';
 }
 
 function playRPS(choice) {
     const botChoice = rpsChoices[Math.floor(Math.random() * 3)];
-    document.getElementById('player-choice').textContent = rpsEmoji[choice];
-    document.getElementById('bot-choice').textContent = rpsEmoji[botChoice];
+    const playerIcon = document.getElementById('player-choice');
+    const botIcon = document.getElementById('bot-choice');
+    
+    playerIcon.textContent = rpsEmoji[choice];
+    botIcon.textContent = rpsEmoji[botChoice];
+    
+    // Анимация
+    playerIcon.style.transform = 'scale(1.2)';
+    botIcon.style.transform = 'scale(1.2)';
+    setTimeout(() => {
+        playerIcon.style.transform = 'scale(1)';
+        botIcon.style.transform = 'scale(1)';
+    }, 200);
 
     const result = document.getElementById('rps-result');
 
@@ -153,11 +172,10 @@ function tttMove(i) {
     }
 
     tttTurn = 'O';
-    setTimeout(botTTTMove, 500);
+    setTimeout(botTTTMove, 400);
 }
 
 function botTTTMove() {
-    // Minimax
     let bestScore = -Infinity, bestMove = -1;
     for (let i = 0; i < 9; i++) {
         if (!tttBoard[i]) {
@@ -210,18 +228,6 @@ function minimax(board, depth, isMax) {
     }
 }
 
-function checkTTTWin(player) {
-    const lines = [
-        [0,1,2],[3,4,5],[6,7,8],
-        [0,3,6],[1,4,7],[2,5,8],
-        [0,4,8],[2,4,6]
-    ];
-    return lines.some(([a,b,c]) =>
-        board[a] === player && board[b] === player && board[c] === player
-    );
-}
-
-// Fix: use tttBoard in checkTTTWin
 function checkTTTWin(player) {
     const lines = [
         [0,1,2],[3,4,5],[6,7,8],
@@ -298,7 +304,7 @@ function flipMemory(i) {
 
         if (memoryPairs === 6) {
             const result = document.getElementById('memory-result');
-            result.textContent = `🎉 Все пары найдены за ${memoryMoves} ходов!`;
+            result.textContent = `🎉 Все пары за ${memoryMoves} ходов!`;
             result.className = 'result success';
         }
     } else {
@@ -307,7 +313,7 @@ function flipMemory(i) {
             memoryFlipped[i] = false;
             renderMemory();
             memoryLocked = false;
-        }, 800);
+        }, 600);
     }
 }
 
@@ -323,6 +329,7 @@ function initBulls() {
     document.getElementById('bulls-result').className = 'result';
     document.getElementById('bulls-guesses').innerHTML = '';
     document.getElementById('bulls-input').value = '';
+    document.getElementById('bulls-input').disabled = false;
 }
 
 function makeBullsGuess() {
@@ -332,6 +339,7 @@ function makeBullsGuess() {
     if (guess.length !== 4 || isNaN(guess) || new Set(guess).size !== 4) {
         document.getElementById('bulls-result').textContent = 'Нужны 4 разные цифры!';
         document.getElementById('bulls-result').className = 'result error';
+        tg.HapticFeedback.notificationOccurred('error');
         return;
     }
 
@@ -342,7 +350,6 @@ function makeBullsGuess() {
         else if (bullsSecret.includes(guess[i])) cows++;
     }
 
-    // Add to guesses list
     const list = document.getElementById('bulls-guesses');
     const item = document.createElement('div');
     item.className = 'guess-item';
@@ -371,11 +378,10 @@ function makeBullsGuess() {
     input.focus();
 }
 
-// --- Init on load ---
+// --- Init ---
 tg.ready();
 tg.expand();
 
-// Enter key support
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
         if (document.getElementById('guess').classList.contains('active')) {
